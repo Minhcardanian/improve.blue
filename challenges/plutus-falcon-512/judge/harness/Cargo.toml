@@ -1,0 +1,51 @@
+[package]
+name = "harness"
+version = "0.1.0"
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "verify"
+path = "src/bin/verify.rs"
+
+[[bin]]
+name = "bench"
+path = "src/bin/bench.rs"
+
+[[bin]]
+name = "wrapper-cases"
+path = "src/bin/wrapper-cases.rs"
+
+[[bin]]
+name = "cases"
+path = "src/bin/cases.rs"
+
+[dependencies]
+uplc-kit = { path = "../kit" }
+# Expect and Case hold the PlutusData and big-integer types uplc 1.1.24 uses.
+pallas-primitives = "=0.35.1"
+num-bigint = "=0.4.8"
+serde_json = "1"
+rand_chacha = "0.3"
+rand_core = "0.6"
+# The Falcon-512 test-case generator (harness::falcon): keys and signatures
+# from fn-dsa in its original-Falcon (round 3) mode, which 0.4.0 removed.
+# fn-dsa does not forward no_avx2 to its sub-crates, so all five are named
+# and all five take it (naming it on only some of them breaks the build): every machine then
+# signs on the same portable path.
+fn-dsa = { version = "=0.2.0", features = ["no_avx2"] }
+fn-dsa-comm = { version = "=0.2.0", features = ["no_avx2"] }
+fn-dsa-kgen = { version = "=0.2.0", features = ["no_avx2"] }
+fn-dsa-sign = { version = "=0.2.0", features = ["no_avx2"] }
+fn-dsa-vrfy = { version = "=0.2.0", features = ["no_avx2"] }
+# SHAKE256 for HashToPoint in the from-spec module (harness::falcon::spec).
+sha3 = "0.10"
+hex = "0.4"
+# blake2b-256, for the messages that wrapper cases sign (iface::lock_message).
+blake2 = "0.10"
+
+[dev-dependencies]
+# Builds the measurement programs from text (already in the lock via uplc-kit).
+uplc = "=1.1.24"
+# sha256 of the baseline and of the pinned case bytes (already in the lock via uplc-kit).
+sha2 = "0.10"
